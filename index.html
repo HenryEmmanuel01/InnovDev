@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Innov’Dev : votre demande</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #87ceeb; font-family: "Trebuchet MS", Verdana, sans-serif; color: #17261d; }
+  main { width: 100%; max-width: 440px; background: #fff; border-radius: 14px; padding: 28px 24px; }
+  h1 { margin: 0 0 6px; color: #0b5c80; font-size: 2rem; }
+  label { display: block; margin-top: 14px; font-weight: bold; }
+  input, select, textarea { width: 100%; margin-top: 5px; padding: 11px; border: 1px solid #8aa5b3; border-radius: 8px; font: inherit; background: #fff; color: inherit; }
+  :focus-visible { outline: 3px solid #0b5c80; outline-offset: 2px; }
+  button { width: 100%; margin-top: 20px; padding: 13px; border: 0; border-radius: 8px; background: #87ceeb; color: #17261d; font: inherit; font-weight: bold; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .piege { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bienvenue</h1>
+  <p>Innov’Dev. Dites-nous ce dont vous avez besoin.</p>
+
+  <form id="demande">
+    <label>Nom et prénom
+      <input name="Nom et prénom" autocomplete="name" required>
+    </label>
+    <label>Téléphone
+      <input type="tel" name="Téléphone" autocomplete="tel" required>
+    </label>
+    <label>E-mail (facultatif)
+      <input type="email" name="email" autocomplete="email">
+    </label>
+    <label>Service souhaité
+      <select name="Service" required>
+        <option value="">Choisissez un service</option>
+        <option>Site vitrine</option>
+        <option>Site e-commerce</option>
+        <option>Application web</option>
+        <option>Application mobile</option>
+        <option>Maintenance informatique</option>
+      </select>
+    </label>
+    <label>Message
+      <textarea name="Message" rows="4" required></textarea>
+    </label>
+    <input class="piege" name="_honey" tabindex="-1" autocomplete="off">
+    <button type="submit">Envoyer ma demande</button>
+  </form>
+  <p id="statut" role="status"></p>
+</main>
+
+<script>
+  // À REMPLACER par l’adresse e-mail qui doit recevoir les demandes
+  const EMAIL_DE_RECEPTION = "e91d42a33745a97d84a5bb8670613ffb";
+
+  const form = document.getElementById("demande");
+  const statut = document.getElementById("statut");
+  const bouton = form.querySelector("button");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (EMAIL_DE_RECEPTION.endsWith("@exemple.com")) {
+      statut.textContent = "Envoi non configuré : ajoutez votre adresse e-mail dans le code.";
+      return;
+    }
+    const donnees = Object.fromEntries(new FormData(form));
+    donnees._subject = "Nouvelle demande Innov’Dev";
+    bouton.disabled = true;
+    statut.textContent = "Envoi en cours…";
+    try {
+      const reponse = await fetch("https://formsubmit.co/ajax/" + EMAIL_DE_RECEPTION, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(donnees)
+      });
+      const resultat = await reponse.json();
+      if (!reponse.ok || String(resultat.success) !== "true") throw new Error(resultat.message);
+      form.reset();
+      statut.textContent = "Merci, votre demande est envoyée.";
+    } catch (erreur) {
+      statut.textContent = "La demande n’est pas partie. Vérifiez votre connexion et réessayez.";
+      console.error(erreur);
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
